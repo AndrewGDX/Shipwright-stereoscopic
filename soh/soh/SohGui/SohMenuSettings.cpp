@@ -8,6 +8,8 @@
 #include "UIWidgets.hpp"
 #include <ship/controller/controldeck/ControlDeck.h>
 #include <ship/Context.h>
+#include <fast/Fast3dWindow.h>
+#include <fast/postprocessing/ReShadePostProcessing.h>
 
 extern "C" {
 #include "include/z64audio.h"
@@ -477,6 +479,20 @@ void SohMenu::AddMenuSettings() {
         .WindowName("Input Viewer Settings")
         .HideInSearch(true)
         .Options(WindowButtonOptions().Tooltip("Enables the separate Input Viewer Settings Window."));
+
+    // Display post-processing
+    path.sidebarName = "Post Processing";
+    path.column = SECTION_COLUMN_1;
+    AddSidebarEntry("Settings", path.sidebarName, 1);
+    AddWidget(path, "ReShade Post Processing", WIDGET_CUSTOM)
+        .HideInSearch(true)
+        .RaceDisable(false)
+        .CustomFunction([](WidgetInfo&) {
+            auto window = std::dynamic_pointer_cast<Fast::Fast3dWindow>(Ship::Context::GetRawInstance()->GetWindow());
+            if (window && window->GetPostProcessing()) {
+                window->GetPostProcessing()->DrawSettings();
+            }
+        });
 
     // Notifications
     path.sidebarName = "Notifications";
